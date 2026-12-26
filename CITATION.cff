@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite this repository."
+title: "Wriggle waveguide cavity"
+type: software
+authors:
+  - family-names: "Alagappan"
+    given-names: "Gandhi"
+references:
+  - type: article
+    authors:
+      - family-names: "Alagappan"
+        given-names: "G."
+      - family-names: "Png"
+        given-names: "C. E."
+    title: "Dense and Sharp Resonance Peaks in Stretched Moiré Waveguides"
+    journal: "Phys. Rev. A"
+    volume: 110
+    start: "033516"
+    year: 2024
+    doi: "10.1103/PhysRevA.110.033516"

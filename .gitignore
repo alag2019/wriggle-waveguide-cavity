@@ -1,0 +1,8 @@
+# results written by the scripts
+*.asv
+*.m~
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+Thumbs.db
+.DS_Store

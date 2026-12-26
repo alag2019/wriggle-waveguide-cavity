@@ -1,0 +1,6 @@
+% Silicon wriggle cavity (500 x 220 nm in oxide, wall period 300 nm): shape, spectrum, Q versus R.
+clear; close all; p = struct('w',0.5,'A',0.3,'R',41,'e1',0.04,'phase',pi,'cells',1); s = wriggle_shape(p); lb = bragg_wavelength(p); lam = lb+linspace(-0.08,0.08,900); T = wriggle_spectrum(s,lam);
+Ra = 21:10:71; Q = 0*Ra; for i = 1:numel(Ra), q = p; q.R = Ra(i); u = wriggle_shape(q); [l0,Q(i),Tm] = find_resonance(u,bragg_wavelength(q)+[-0.01 0.01]); fprintf('R = %d: length %.1f um, resonance %.4f um, Q = %.0f (1D estimate), peak %.2f\n',Ra(i),u.L,l0,Q(i),Tm); end
+write_fdtd_script('wriggle_R41.lsf',s,lb,0.05); disp('wrote wriggle_R41.lsf for Lumerical FDTD (not needed for this example)');
+figure('Color','w','Position',[100 100 1050 520]); subplot(2,1,1); fill(s.xy(:,1),s.xy(:,2),[0.4 0.5 0.7],'EdgeColor','none'); xlim([-1 1]*s.L/2); ylim([-0.45 0.45]); xlabel('x (\mum)'); ylabel('y (\mum)'); title('wriggle waveguide, R = 41: upper wall period 300 nm, lower wall 307.5 nm');
+subplot(2,2,3); plot(lam,T,'LineWidth',1.2); grid on; xlabel('wavelength (\mum)'); ylabel('transmission (1D estimate)'); subplot(2,2,4); semilogy(Ra,Q,'o-','LineWidth',1.3); grid on; xlabel('R'); ylabel('Q (1D estimate, no scattering loss)'); saveas(gcf,'example.png');

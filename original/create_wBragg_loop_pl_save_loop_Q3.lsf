@@ -1,0 +1,239 @@
+clear;
+Ra = [11, 21, 31, 41, 51, 61, 71, 81]; #FIXED
+
+for (irp = 1:2)
+{
+for (iR = 1:1:8)
+{
+#----------------------------------------------------------
+deleteall;
+
+R = Ra(iR);
+?R;
+a = 1e-6;
+width = 0.5*a;
+height = 0.22*a;
+
+pol = 'TE';
+ncore = 3.45;
+background_index = 1.45;
+
+#----------------------------------------------------------
+Lext = 1*a;
+A = 0.3*a;
+
+r = R/(R-1);
+as = R*A;
+
+G = 2*pi/A;
+g = 2*pi/a;
+
+e1a = 0.01:0.01:0.25;
+
+for (ie = 17)
+#for (ie = 21)
+{
+deleteall;
+w = width; 
+e1 = e1a(ie)*w; 
+res_file_name = 'res_single2_'+num2str(ie)+'_'+num2str(irp)+'.mat';
+matlabload(res_file_name);
+lam_c = lc(iR)*a;
+dlam = lw(iR)*a;
+#----------------------------------------------------------
+Nperiod = 1;
+N = 1001;
+L1 = 0.5*Nperiod*as + A/4; 
+L2 = 0.5*Nperiod*as + r*A/4;
+X1 = linspace(-L1,L1,N);
+X2 = linspace(-L2,L2,N);
+f1 = 0.5*w + 2*e1*cos(G*X1) ;
+f2 = -0.5*w - 2*e1*cos( (G/r)*X2 ) ;
+filename = 'A_mwg_PL2_R'+num2str(R)+'_e'+num2str(ie)+'_'+num2str(irp);
+
+#----------------------------------------------------------
+Lext = 1*a;
+L = 2*Lext + 2*L1;
+CX = L;
+CY = 6*width;
+CZ = 6*height;
+
+mode_selection = 'fundamental ' +pol+ ' mode';
+monitor_pos_x = 0.5*L-0.5*Lext;
+monitor_pos_y = 0;
+monitor_yspan = 6*width;
+monitor_zspan = 6*height;
+simulation_time = 16000*1e-15;
+#----------------------------------------------------------
+addrect;
+set("name","main_wg");
+set("x min",-L1-Lext);
+set("x max",-L1);
+set("y",0);
+set("y span",width);
+set("z",0);
+set("z span",height);
+set("index",ncore);
+
+addrect;
+set("name","main_wg");
+set("x min",L1);
+set("x max",L1+Lext);
+set("y",0);
+set("y span",width);
+set("z",0);
+set("z span",height);
+set("index",ncore);
+
+vtx = [X1,f1; flip(X2,1), f2];
+addpoly;
+set("x",0);
+set("y",0);
+set("name","random_polygon");
+set("vertices",vtx);
+set("z span",height);
+set("index",ncore);
+
+addfdtd;
+set("x",0);
+set("x span",CX);
+set("y",0);
+set("y span",CY);
+set("z",0);
+set("z span",CZ);
+set("background index",background_index);
+set("simulation time",simulation_time);
+set("mesh accuracy",2);
+
+
+addmesh;
+set("name","fine_mesh");
+set("x",0);
+set("x span",L);
+set("y",0);
+set("y span",2*width);
+set("z",0);
+set("z span",height);
+set("dx",0.01*a);
+set("dy",0.01*a);
+set("dz",0.02*a);
+
+#addmode;
+#set("x",-monitor_pos_x);
+#set("y",monitor_pos_y);
+#set("z",0);
+#set("y span",monitor_yspan);
+#set("z span",monitor_zspan);
+#set("mode selection",mode_selection);
+#set("center wavelength",lam_c);
+#set("wavelength span",dlam);
+
+
+adddipole;
+set("name","dipole_source");
+set("x",0);
+set("y",0);
+set("z",0);
+set("theta",90);
+set("phi",90);
+set("center wavelength",lam_c);
+set("wavelength span",dlam);
+#----------------------------------------------------------
+
+addobject("Qanalysis");
+set("name","Qanalysis1");
+set("nx",1);
+set("ny",1);
+set("nz",1);
+set("x",0.02*1e-6);
+set("y",0.02*1e-6);
+set("z",0.025*1e-6);
+set("x span",0);
+set("y span",0);
+set("z span",0);
+set("number resonances",2);
+set("make plots",0);
+
+
+addobject("Qanalysis");
+set("name","Qanalysis2");
+set("nx",1);
+set("ny",1);
+set("nz",1);
+set("x",0.02*1e-6);
+set("y",-0.6*width);
+set("z",0.025*1e-6);
+set("x span",0);
+set("y span",0);
+set("z span",0);
+set("number resonances",2);
+set("make plots",0);
+
+addobject("Qanalysis");
+set("name","Qanalysis3");
+set("nx",1);
+set("ny",1);
+set("nz",1);
+set("x",-0.15*1e-6);
+set("y",-0.6*width);
+set("z",0.025*1e-6);
+set("x span",0);
+set("y span",0);
+set("z span",0);
+set("number resonances",2);
+set("make plots",0);
+
+addobject("Qanalysis");
+set("name","Qanalysis4");
+set("nx",1);
+set("ny",1);
+set("nz",1);
+set("x",0.02*1e-6);
+set("y",0.6*width);
+set("z",0.025*1e-6);
+set("x span",0);
+set("y span",0);
+set("z span",0);
+set("number resonances",2);
+set("make plots",0);
+
+addobject("Qanalysis");
+set("name","Qanalysis5");
+set("nx",1);
+set("ny",1);
+set("nz",1);
+set("x",-0.15*1e-6);
+set("y",0.6*width);
+set("z",0.025*1e-6);
+set("x span",0);
+set("y span",0);
+set("z span",0);
+set("number resonances",2);
+set("make plots",0);
+#----------------------------------------------------------
+
+
+setglobalmonitor("frequency points",1000);
+
+#addpower;
+#set("name","Right");
+#set("monitor type","2D X-normal");
+#set("x",monitor_pos_x);
+#set("y",monitor_pos_y);
+#set("y span",monitor_yspan);
+#set("z",0);
+#set("z span",monitor_zspan);
+
+
+save(filename);
+#run;
+#Tra = getresult("Right","T");
+#matlabsave(filename,Tra,R,e1a);
+
+}
+#switchtolayout;
+}
+
+}
+
+
